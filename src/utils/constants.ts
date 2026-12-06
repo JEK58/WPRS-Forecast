@@ -1,3 +1,5 @@
+export const CIVL_PLACEHOLDER_ID = 99999;
+
 export const CHART_COLORS = [
   "#88D498", // pastel green
   "#32CCBC", // pastel blue

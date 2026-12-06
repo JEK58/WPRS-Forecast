@@ -7,8 +7,9 @@ import { type InferSelectModel, inArray, or, sql } from "drizzle-orm";
 import * as Sentry from "@sentry/nextjs";
 import { redis } from "@/server/cache/redis";
 import { normalizeName } from "@/utils/normalize-name";
+import { CIVL_PLACEHOLDER_ID } from "@/utils/constants";
 
-export const CIVL_PLACEHOLDER_ID = 99999;
+export { CIVL_PLACEHOLDER_ID };
 const REDIS_EXP_TIME = 60 * 60 * 24 * 10; // 10 days
 type Ranking = InferSelectModel<typeof ranking>;
 type SearchIndexEntry = Pick<Ranking, "id" | "name"> & {

@@ -19,6 +19,7 @@ import { type Forecast } from "@/types/common";
 import * as Sentry from "@sentry/nextjs";
 import { cookies } from "next/headers";
 import { getCompetitionMonthStart } from "@/utils/competition-dates";
+import { getRosterIds } from "@/utils/competition-roster";
 
 const PILOT_COOKIE_NAME = "wprs_selected_pilot";
 const MAX_CIVL_ID = 10_000_000;
@@ -228,6 +229,9 @@ export async function fetchForecastData(
             ...forecast?.meta,
             confirmed: forecast?.confirmed?.pilots?.map((pilot) => pilot.id),
             registered: forecast?.all?.pilots?.map((pilot) => pilot.id),
+            roster: forecast.registeredPilots
+              ? getRosterIds(forecast.registeredPilots)
+              : undefined,
           },
         })
         .where(eq(usage.id, queryID));

@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import {
+  fetchCompetitionInsights,
+  fetchPilotRosterInsights,
+} from "@/app/lib/competition-insights-data";
 import { fetchForecastStats } from "@/app/lib/forecast-stats";
 import { PageContainer } from "@/components/layout/PageContainer";
 import Box from "@/components/ui/Box";
+import { isRosterPilotId } from "@/utils/competition-roster";
+import { CompetitionInsights } from "./CompetitionInsights";
+import { PilotRosterInsights } from "./PilotRosterInsights";
 
 export const metadata: Metadata = {
   title: "Forecast activity | WPRS Forecast",
@@ -17,9 +24,35 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
-export default async function StatsPage() {
+function parsePilotId(value: string | string[] | undefined) {
+  if (typeof value !== "string" || !/^\d{1,10}$/.test(value)) return;
+  const id = Number(value);
+  if (isRosterPilotId(id)) return id;
+}
+
+export default async function StatsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    pilot?: string | string[];
+    with?: string | string[];
+  }>;
+}) {
   await connection();
-  const { totals, daily } = await fetchForecastStats();
+  const params = await searchParams;
+  const pilot = parsePilotId(params.pilot);
+  const partner = parsePilotId(params.with);
+  const hasPartner = params.with !== undefined && params.with !== "";
+  const invalid =
+    (params.pilot !== undefined && !pilot) ||
+    (hasPartner && (!pilot || !partner || pilot === partner));
+  const pilotIds =
+    pilot && !invalid ? (partner ? [pilot, partner] : [pilot]) : [];
+  const [{ totals, daily }, insights, pilotEvents] = await Promise.all([
+    fetchForecastStats(),
+    fetchCompetitionInsights(),
+    pilotIds.length ? fetchPilotRosterInsights(pilotIds) : undefined,
+  ]);
   const periods = [
     { label: "Last 24 hours", count: totals.last24Hours },
     { label: "Last 7 days", count: totals.last7Days },
@@ -80,6 +113,14 @@ export default async function StatsPage() {
           ))}
         </dl>
       </Box>
+      <CompetitionInsights insights={insights} />
+      <PilotRosterInsights
+        insights={insights}
+        pilot={pilot}
+        partner={partner}
+        invalid={invalid}
+        events={pilotEvents}
+      />
     </PageContainer>
   );
 }

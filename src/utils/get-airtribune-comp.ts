@@ -3,6 +3,7 @@ import { load } from "cheerio";
 import { evalMaxPilots } from "./eval-max-pilots";
 import { getStartAndEndDateFromRange } from "./get-start-and-end-date-from-range";
 import { getPosition } from "@/utils/utils";
+import { CIVL_PLACEHOLDER_ID } from "@/utils/constants";
 
 interface AirtribunePilot
   extends Omit<Pilot, "civlID" | "wing" | "nationality"> {
@@ -10,8 +11,6 @@ interface AirtribunePilot
   glider_model: string;
   civl_id: string;
 }
-
-const CIVL_PLACEHOLDER_ID = 99999;
 
 export async function getAirtribuneComp(
   url: string,
